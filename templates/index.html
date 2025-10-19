@@ -1,0 +1,14 @@
+{{ define "content" }}
+<h2>Prodotti disponibili</h2>
+<table>
+  <tr><th>Nome</th><th>Prezzo (€)</th></tr>
+  {{ range .Products }}
+    <tr>
+      <td>{{ .Name }}</td>
+      <td>{{ printf "%.2f" .Price }}</td>
+    </tr>
+  {{ else }}
+    <tr><td colspan="2">Nessun prodotto disponibile.</td></tr>
+  {{ end }}
+</table>
+{{ end }}

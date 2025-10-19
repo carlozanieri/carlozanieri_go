@@ -1,0 +1,24 @@
+{{ define "header" }}
+<header>
+  <h1>{{ .Title }}</h1>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/about">Chi siamo</a>
+  </nav>
+</header>
+{{ end }}
+
+
+---
+
+📄 templates/partials/sidebar.html
+
+{{ define "sidebar" }}
+<aside>
+  <h3>Menu Laterale</h3>
+  <ul>
+    <li><a href="/">Prodotti</a></li>
+    <li><a href="/about">Chi siamo</a></li>
+  </ul>
+</aside>
+{{ end }}
