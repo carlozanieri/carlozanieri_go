@@ -1,14 +1,32 @@
-{{ define "content" }}
-<h2>Prodotti disponibili</h2>
-<table>
-  <tr><th>Nome</th><th>Prezzo (€)</th></tr>
-  {{ range .Products }}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Elenco utenti</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    table { border-collapse: collapse; width: 50%; }
+    th, td { border: 1px solid #aaa; padding: 8px; text-align: left; }
+    th { background-color: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <h1>Utenti registrati</h1>
+  <table>
     <tr>
-      <td>{{ .Name }}</td>
-      <td>{{ printf "%.2f" .Price }}</td>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Email</th>
     </tr>
-  {{ else }}
-    <tr><td colspan="2">Nessun prodotto disponibile.</td></tr>
-  {{ end }}
-</table>
-{{ end }}
+    {{range .}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Name}}</td>
+      <td>{{.Email}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="3">Nessun utente trovato</td></tr>
+    {{end}}
+  </table>
+</body>
+</html>

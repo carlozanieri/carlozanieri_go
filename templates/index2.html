@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Elenco utenti</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    table { border-collapse: collapse; width: 50%; }
+    th, td { border: 1px solid #aaa; padding: 8px; text-align: left; }
+    th { background-color: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <h1>Utenti registrati</h1>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Email</th>
+    </tr>
+    {{range .}}
+    <tr>
+      
+      <td>{{.Strumento}}</td>
+      <td>{{.Price}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="3">Nessun utente trovato</td></tr>
+    {{end}}
+  </table>
+</body>
+</html>

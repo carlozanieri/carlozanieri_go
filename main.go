@@ -1,77 +1,152 @@
 package main
 
 import (
+	"database/sql"
 	"html/template"
 	"log"
 	"net/http"
+
+	_ "github.com/mattn/go-sqlite3"
 )
 
-type Product struct {
+// User rappresenta una riga della tabella users
+type User struct {
+	ID    int
 	Name  string
-	Price float64
+	Email string
 }
 
-type PageData struct {
-	Title    string
-	Page     string
-	Products []Product
+type Slider struct {
+	ID     int
+	Codice string
+	Titolo string
 }
 
-// Funzione per caricare tutti i template (inclusi i parziali)
-func loadTemplates() *template.Template {
-	tmpl := template.New("").Funcs(template.FuncMap{})
-	// Carica prima tutti i parziali
-	tmpl, err := tmpl.ParseGlob("templates/partials/*.html")
-	if err != nil {
-		log.Fatalf("Errore parsing partials: %v", err)
-	}
-
-	// Poi i layout principali (base)
-	tmpl, err = tmpl.ParseGlob("templates/base.html")
-	if err != nil {
-		log.Fatalf("Errore parsing base: %v", err)
-	}
-
-	// Infine le pagine specifiche (index, about, ecc.)
-	tmpl, err = tmpl.ParseGlob("templates/*.html")
-	if err != nil {
-		log.Fatalf("Errore parsing pagine: %v", err)
-	}
-
-	return tmpl
-}
-
-var tmpl = loadTemplates()
-
-func renderTemplate(w http.ResponseWriter, name string, data PageData) {
-	err := tmpl.ExecuteTemplate(w, "base", data)
-	if err != nil {
-		http.Error(w, "Errore rendering template: "+err.Error(), http.StatusInternalServerError)
-	}
+type Link struct {
+	ID     int
+	Codice string
+	Titolo string
+	Link   string
 }
 
 func main() {
+	// 1. Apri la connessione al database
+	db, err := sql.Open("sqlite3", "./product.db")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	dbs, err := sql.Open("sqlite3", "./casabaldini.db")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer dbs.Close()
+
+	// 2. Gestore della rotta principale "/"
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		data := PageData{
-			Title: "Homepage",
-			Page:  "index",
-			Products: []Product{
-				{"Chitarra", 199.99},
-				{"Amplificatore", 349.50},
-				{"Microfono", 89.90},
-			},
+		// Legge tutti gli utenti dal database
+		rows, err := db.Query("SELECT id, strumento, price FROM Product")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
-		renderTemplate(w, "index.html", data)
+		defer rows.Close()
+
+		var users []User
+		for rows.Next() {
+			var u User
+			if err := rows.Scan(&u.ID, &u.Name, &u.Email); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			users = append(users, u)
+		}
+
+		// 3. Carica il template HTML
+		tmpl, err := template.ParseFiles("templates/index.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// 4. Esegue il template passando la lista utenti
+		err = tmpl.Execute(w, users)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+
 	})
 
 	http.HandleFunc("/about", func(w http.ResponseWriter, r *http.Request) {
-		data := PageData{
-			Title: "Chi Siamo",
-			Page:  "about",
+		// Legge tutti gli utenti dal database
+		rows, err := dbs.Query("SELECT id, codice, titolo FROM beb_slider")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
-		renderTemplate(w, "about.html", data)
+		defer rows.Close()
+
+		var sliders []Slider
+		for rows.Next() {
+			var u Slider
+			if err := rows.Scan(&u.ID, &u.Codice, &u.Titolo); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			sliders = append(sliders, u)
+		}
+
+		// 3. Carica il template HTML
+		tmpl, err := template.ParseFiles("templates/about.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// 4. Esegue il template passando la lista utenti
+		err = tmpl.Execute(w, sliders)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+
 	})
 
-	log.Println("Server attivo su http://0.0.0.0:8080")
-	log.Fatal(http.ListenAndServe("0.0.0.0:8080", nil))
+	http.HandleFunc("/links", func(w http.ResponseWriter, r *http.Request) {
+		// Legge tutti gli utenti dal database
+		rows, err := dbs.Query("SELECT id, codice, titolo, link FROM beb_links")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+
+		var links []Link
+		for rows.Next() {
+			var u Link
+			if err := rows.Scan(&u.ID, &u.Codice, &u.Titolo, &u.Link); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			links = append(links, u)
+		}
+
+		// 3. Carica il template HTML
+		tmpl, err := template.ParseFiles("templates/linkutili.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// 4. Esegue il template passando la lista utenti
+		err = tmpl.Execute(w, links)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+
+	})
+
+	// 5. Avvia il server
+	log.Println("Server avviato su http://localhost:8080")
+	http.ListenAndServe(":8080", nil)
 }
